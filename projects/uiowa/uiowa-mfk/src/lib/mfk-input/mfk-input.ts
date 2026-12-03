@@ -98,6 +98,12 @@ export class MfkInput implements OnChanges {
       while (this.mfk[fieldName]!.length < target.maxLength) {
         this.mfk[fieldName] = this.mfk[fieldName]!.concat('0');
       }
+      // emit now: the matching keyup may fire outside the component after Tab moves focus
+      if (this.originalMfk !== stringify(this.mfk)) {
+        this.originalMfk = stringify(this.mfk);
+        this.mfkChange.emit(this.mfk);
+      }
+      return;
     }
 
     // handle "backspace" key
