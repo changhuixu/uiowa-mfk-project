@@ -26,7 +26,11 @@ export class MfkInput implements OnChanges {
   private _mfk: Mfk = emptyMfk();
   @Input()
   set mfk(mfk: Mfk) {
+    // Keep normalization here for both parent values and option changes. Do not emit here:
+    // ngOnChanges handles later input updates, and the options effect emits the initial value.
+    // Copy into a complete MFK so normalization never mutates the parent's object.
     const m = Object.assign(emptyMfk(), mfk);
+    // Defaults fill empty fields; readonly fields always use their configured default.
     this._options
       .filter((o) => o.defaultValue)
       .forEach((o) => (m[o.name] = m[o.name] || o.defaultValue));
@@ -63,12 +67,18 @@ export class MfkInput implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['mfk'] && changes['mfk'].currentValue) {
-      if (!areEqual(changes['mfk'].previousValue, changes['mfk'].currentValue)) {
-        this.mfk = changes['mfk'].currentValue;
-        this.mfkChange.emit(this.mfk);
-      }
+    // The setter has already normalized the input. The options effect emits the initial value,
+    // so only emit here for later, distinct parent updates.
+    const change = changes['mfk'];
+    if (change?.firstChange || !change?.currentValue) {
+      return;
     }
+
+    if (areEqual(change.previousValue, change.currentValue)) {
+      return;
+    }
+
+    this.mfkChange.emit(this.mfk);
   }
 
   paste(e: ClipboardEvent) {

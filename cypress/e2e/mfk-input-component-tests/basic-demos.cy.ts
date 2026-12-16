@@ -56,6 +56,10 @@ describe('Basic Demos', () => {
     cy.get(field).type('6123').should('have.value', '6123');
   });
 
+  it('should emit the initial MFK value once', () => {
+    cy.get('#outputCount-string').should('have.text', 'Output Count: 1');
+  });
+
   it('default MFK input -- typing numbers should auto jump to next field', () => {
     cy.get(
       '#default > uiowa-mfk-input > .mfk-container > :nth-child(1) > input'
