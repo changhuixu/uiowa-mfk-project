@@ -20,6 +20,14 @@
 
 <hr class="my-5" />
 
+<section id="mfk-change-snapshots">
+  <p class="h2">MFK input change snapshots</p>
+  <uiowa-mfk-input [mfk]="mfk3" (mfkChange)="captureMfk3Change($event)" />
+  <pre id="mfk3-changes">{{ mfk3Changes | json }}</pre>
+</section>
+
+<hr class="my-5" />
+
 <section id="configurable-options">
   <p class="h2">MFK input with configurable options</p>
   <div class="d-flex align-items-center mb-2">

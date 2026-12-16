@@ -24,12 +24,31 @@ describe('Advanced Demos', () => {
     cy.get('#mfk1-change-count').should('have.text', 'Output Count: 1');
   });
 
+  it('should emit MFK snapshots instead of a mutable reference', () => {
+    const field = '#mfk-change-snapshots input[name="fund"]';
+    const changes = '#mfk3-changes';
+
+    cy.get(field).type('1');
+    cy.get(changes).then(($el) => {
+      const events = JSON.parse($el.text());
+      expect(events[0].fund).to.equal('');
+      expect(events[1].fund).to.equal('1');
+    });
+
+    cy.get(field).type('2');
+    cy.get(changes).then(($el) => {
+      const events = JSON.parse($el.text());
+      expect(events[1].fund).to.equal('1');
+      expect(events[2].fund).to.equal('12');
+    });
+  });
+
   it('should allow to set options', () => {
     cy.get('#checkbox-readonly').click();
     cy.get('#checkbox-brf').click();
     cy.get('#set-option2-btn').click();
 
-    cy.get('pre').then(($el) => {
+    cy.get('#configurable-options pre').then(($el) => {
       const json = JSON.parse($el[0].textContent || '');
       expect(json.length).to.be.equal(2);
       expect(json[0].name).to.be.equal('iact');
@@ -84,7 +103,7 @@ describe('Advanced Demos', () => {
 
     cy.get('#set-option2-btn').click();
 
-    cy.get('pre').then(($el) => {
+    cy.get('#configurable-options pre').then(($el) => {
       const json = JSON.parse($el[0].textContent || '');
       expect(json.length).to.be.equal(1);
       expect(json[0].name).to.be.equal('iact');
@@ -121,7 +140,7 @@ describe('Advanced Demos', () => {
 
     cy.get('#checkbox-readonly').click();
     cy.get('#set-option2-btn').click();
-    cy.get('pre').then(($el) => {
+    cy.get('#configurable-options pre').then(($el) => {
       const json = JSON.parse($el[0].textContent || '');
       expect(json.length).to.be.equal(1);
       expect(json[0].name).to.be.equal('iact');

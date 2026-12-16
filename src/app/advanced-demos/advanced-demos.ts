@@ -39,6 +39,8 @@ export class AdvancedDemos {
   mfk1ChangeCount = 0;
   mfk2: Mfk = emptyMfk();
   options2: MfkFieldOption[] = [];
+  mfk3: Mfk = emptyMfk();
+  mfk3Changes: Mfk[] = [];
 
   onMfk1Change(mfk: Mfk) {
     this.mfk1 = mfk;
@@ -47,6 +49,10 @@ export class AdvancedDemos {
 
   refreshOptions1() {
     this.options1 = [...this.options1];
+  }
+
+  captureMfk3Change(mfk: Mfk) {
+    this.mfk3Changes.push(mfk);
   }
 
   updateMfk1() {

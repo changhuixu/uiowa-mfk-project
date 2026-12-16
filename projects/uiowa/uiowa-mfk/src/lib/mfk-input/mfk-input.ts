@@ -70,7 +70,7 @@ export class MfkInput implements OnChanges {
       firstRun = false;
       if (shouldEmit) {
         this._optionsEffectMfk = { ...this.mfk };
-        this.mfkChange.emit(this.mfk);
+        this.emitMfkChange();
       }
     });
   }
@@ -97,7 +97,7 @@ export class MfkInput implements OnChanges {
       return;
     }
 
-    this.mfkChange.emit(this.mfk);
+    this.emitMfkChange();
   }
 
   paste(e: ClipboardEvent) {
@@ -110,7 +110,7 @@ export class MfkInput implements OnChanges {
       if (!areEqual(this.mfk, mfk_temp)) {
         this.mfk = mfk_temp;
         this.originalMfk = { ...this.mfk };
-        this.mfkChange.emit(this.mfk);
+        this.emitMfkChange();
       }
     }
   }
@@ -134,7 +134,7 @@ export class MfkInput implements OnChanges {
       // emit now: the matching keyup may fire outside the component after Tab moves focus
       if (!areEqual(this.originalMfk, this.mfk)) {
         this.originalMfk = { ...this.mfk };
-        this.mfkChange.emit(this.mfk);
+        this.emitMfkChange();
       }
       return;
     }
@@ -158,7 +158,7 @@ export class MfkInput implements OnChanges {
   }
   onKeyup(e: KeyboardEvent) {
     if (!areEqual(this.originalMfk, this.mfk)) {
-      this.mfkChange.emit(this.mfk);
+      this.emitMfkChange();
     }
 
     if (!/^[0-9]$/.test(e.key)) {
@@ -209,5 +209,9 @@ export class MfkInput implements OnChanges {
       }
     }
     return result;
+  }
+
+  private emitMfkChange(): void {
+    this.mfkChange.emit({ ...this.mfk });
   }
 }
