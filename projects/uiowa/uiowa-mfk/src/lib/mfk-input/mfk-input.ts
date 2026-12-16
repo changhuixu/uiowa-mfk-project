@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   effect,
   ElementRef,
   input,
@@ -24,19 +25,21 @@ import { areEqual, emptyMfk, toMfk } from '../models/mfk-tools';
 })
 export class MfkInput implements OnChanges {
   private _mfk: Mfk = emptyMfk();
+  private _optionsEffectMfk?: Mfk;
   @Input()
   set mfk(mfk: Mfk) {
     // Keep normalization here for both parent values and option changes. Do not emit here:
     // ngOnChanges handles later input updates, and the options effect emits the initial value.
     // Copy into a complete MFK so normalization never mutates the parent's object.
     const m = Object.assign(emptyMfk(), mfk);
+    const options = this._options();
     // Defaults fill empty fields; readonly fields always use their configured default.
-    this._options
+    options
       .filter((o) => o.defaultValue)
       .forEach((o) => (m[o.name] = m[o.name] || o.defaultValue));
-    this._options.filter((o) => o.readonly).forEach((o) => (m[o.name] = o.defaultValue));
+    options.filter((o) => o.readonly).forEach((o) => (m[o.name] = o.defaultValue));
     // A configured optional BRF field is represented as an empty string, not undefined.
-    if (this._options.some((o) => o.name === MfkFieldName.BRF) && m.brf === undefined) {
+    if (options.some((o) => o.name === MfkFieldName.BRF) && m.brf === undefined) {
       m.brf = '';
     }
     this._mfk = m;
@@ -47,7 +50,7 @@ export class MfkInput implements OnChanges {
   mfkChange = output<Mfk>();
 
   options = input<MfkFieldOption[]>([]);
-  protected _options: MfkFieldOption[] = [];
+  protected _options = computed(() => this.mergeOptions(this.options()));
   mfkInputFields = viewChildren(DigitOnlyDirective);
   elementId = 'mfk-container_';
   elementName = 'mfk-container_';
@@ -59,10 +62,16 @@ export class MfkInput implements OnChanges {
     this.elementName +=
       el.nativeElement.getAttribute('name') || el.nativeElement.getAttribute('id') || rand;
 
+    let firstRun = true;
     effect(() => {
-      this._options = this.mergeOptions(this.options());
-      this.mfk = this.mfk;
-      this.mfkChange.emit(this.mfk);
+      const previousMfk = this.mfk;
+      this.mfk = previousMfk;
+      const shouldEmit = firstRun || !areEqual(previousMfk, this.mfk);
+      firstRun = false;
+      if (shouldEmit) {
+        this._optionsEffectMfk = { ...this.mfk };
+        this.mfkChange.emit(this.mfk);
+      }
     });
   }
 
@@ -70,7 +79,17 @@ export class MfkInput implements OnChanges {
     // The setter has already normalized the input. The options effect emits the initial value,
     // so only emit here for later, distinct parent updates.
     const change = changes['mfk'];
-    if (change?.firstChange || !change?.currentValue) {
+    if (!change) {
+      return;
+    }
+
+    const optionsEffectMfk = this._optionsEffectMfk;
+    this._optionsEffectMfk = undefined;
+    if (
+      change.firstChange ||
+      !change.currentValue ||
+      (optionsEffectMfk && areEqual(change.currentValue, optionsEffectMfk))
+    ) {
       return;
     }
 
@@ -122,14 +141,15 @@ export class MfkInput implements OnChanges {
 
     // handle "backspace" key
     if ((e.key === 'Backspace' || e.code === 'Backspace') && this.mfk[fieldName]?.length === 0) {
-      const currentInputFieldIndex = this._options.findIndex((o) => o.name === fieldName);
+      const options = this._options();
+      const currentInputFieldIndex = options.findIndex((o) => o.name === fieldName);
       // auto jump to the previous input field when current field is empty
       for (let i = currentInputFieldIndex - 1; i >= 0; i--) {
-        if (this._options[i].readonly) {
+        if (options[i].readonly) {
           continue;
         }
         const prevInputField = this.mfkInputFields().find(
-          (v) => v.inputElement['name'] === this._options[i].name,
+          (v) => v.inputElement['name'] === options[i].name,
         );
         prevInputField?.inputElement.focus();
         break;
@@ -149,13 +169,14 @@ export class MfkInput implements OnChanges {
     const fieldName = target.name as keyof Mfk;
     if (this.mfk[fieldName]?.length === target.maxLength) {
       // auto jump to the next input field when current field is full
-      const currentInputFieldIndex = this._options.findIndex((o) => o.name === fieldName);
-      for (let i = currentInputFieldIndex + 1; i < this._options.length; i++) {
-        if (this._options[i].readonly) {
+      const options = this._options();
+      const currentInputFieldIndex = options.findIndex((o) => o.name === fieldName);
+      for (let i = currentInputFieldIndex + 1; i < options.length; i++) {
+        if (options[i].readonly) {
           continue;
         }
         const nextInputField = this.mfkInputFields().find(
-          (v) => v.inputElement['name'] === this._options[i].name,
+          (v) => v.inputElement['name'] === options[i].name,
         );
         nextInputField?.inputElement.focus();
         break;

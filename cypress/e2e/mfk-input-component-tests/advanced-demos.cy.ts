@@ -17,6 +17,13 @@ describe('Advanced Demos', () => {
       .should('be.equal', '020-12-1012-01001-00000000-xxxx-000-00111-12-3555');
   });
 
+  it('should not emit when refreshed options do not change the normalized MFK', () => {
+    cy.get('#mfk1-change-count')
+      .should('have.text', 'Output Count: 1');
+    cy.get('#refresh-options1-btn').click();
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 1');
+  });
+
   it('should allow to set options', () => {
     cy.get('#checkbox-readonly').click();
     cy.get('#checkbox-brf').click();

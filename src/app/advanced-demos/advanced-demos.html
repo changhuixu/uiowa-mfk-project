@@ -1,8 +1,17 @@
 <section id="update-mfk-value">
   <p class="h2">MFK input with a readonly field</p>
-  <uiowa-mfk-input [(mfk)]="mfk1" [options]="options1" />
+  <uiowa-mfk-input [mfk]="mfk1" [options]="options1" (mfkChange)="onMfk1Change($event)" />
   <div id="mfk1-string">MFK: <uiowa-mfk-string [mfk]="mfk1" /></div>
+  <div id="mfk1-change-count">Output Count: {{ mfk1ChangeCount }}</div>
   <div>
+    <button
+      id="refresh-options1-btn"
+      type="button"
+      class="btn btn-secondary"
+      (click)="refreshOptions1()"
+    >
+      Refresh options
+    </button>
     <button id="update-value1-btn" type="button" class="btn btn-primary" (click)="updateMfk1()">
       Update
     </button>

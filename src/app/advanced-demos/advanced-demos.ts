@@ -36,8 +36,18 @@ export class AdvancedDemos {
   isReadonly = false;
   mfk1: Mfk = emptyMfk();
   options1 = [new MfkFieldOption(MfkFieldName.IACT, 'xxxx', true)];
+  mfk1ChangeCount = 0;
   mfk2: Mfk = emptyMfk();
   options2: MfkFieldOption[] = [];
+
+  onMfk1Change(mfk: Mfk) {
+    this.mfk1 = mfk;
+    this.mfk1ChangeCount++;
+  }
+
+  refreshOptions1() {
+    this.options1 = [...this.options1];
+  }
 
   updateMfk1() {
     this.mfk1 = toMfk('0201210120100100000000621900000111123555');
