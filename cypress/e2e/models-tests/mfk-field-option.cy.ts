@@ -14,6 +14,12 @@ describe('Unit Test MfkFieldOption class', () => {
     expect(option.width).to.be.equal(3.35);
     expect(option.label).to.be.equal('Iact');
     expect(option.readonly).to.be.false;
+    expect(option.valuePattern).to.be.equal('^[0-9]+$');
+  });
+
+  it('should use the default pattern when an empty pattern is provided', () => {
+    const option = new MfkFieldOption(MfkFieldName.IACT, '6128', false, '');
+    expect(option.valuePattern).to.be.equal('^[0-9]+$');
   });
 
   it('should not accept invalid MFK field default value', () => {

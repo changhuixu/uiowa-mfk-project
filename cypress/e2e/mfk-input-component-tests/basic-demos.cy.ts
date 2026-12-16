@@ -47,6 +47,15 @@ describe('Basic Demos', () => {
     });
   });
 
+  it('should apply the configured field value pattern', () => {
+    const field = '#pattern-field > uiowa-mfk-input .mfk-field:nth-child(6) input';
+    cy.get(field)
+      .should('have.attr', 'pattern', '^6[0-9]{0,3}$')
+      .type('5123')
+      .should('have.value', '');
+    cy.get(field).type('6123').should('have.value', '6123');
+  });
+
   it('default MFK input -- typing numbers should auto jump to next field', () => {
     cy.get(
       '#default > uiowa-mfk-input > .mfk-container > :nth-child(1) > input'

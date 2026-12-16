@@ -28,12 +28,12 @@ describe('MFK Validations', () => {
     ).as('validation');
 
     cy.get('button#validate-btn').click();
-    cy.wait('@validation');
+    cy.wait('@validation').its('response.body').should('equal', validResponse);
 
-    cy.get('pre').then(($el) => {
-      const json = $el[0].textContent || '';
-      expect(JSON.parse(json).statusCode).to.be.equal(1);
-      expect(JSON.parse(json).statusMessage).to.be.equal('Valid MFK');
+    cy.get('pre').should(($el) => {
+      const result = JSON.parse($el.text());
+      expect(result.statusCode).to.be.equal(1);
+      expect(result.statusMessage).to.be.equal('Valid MFK');
     });
   });
 
@@ -64,12 +64,12 @@ describe('MFK Validations', () => {
       invalidResponse
     ).as('validation');
     cy.get('button#validate-btn').click();
-    cy.wait('@validation');
+    cy.wait('@validation').its('response.body').should('equal', invalidResponse);
 
-    cy.get('pre').then(($el) => {
-      const json = $el[0].textContent || '';
-      expect(JSON.parse(json).statusCode).to.be.equal(0);
-      expect(JSON.parse(json).statusMessage).to.be.equal('Invalid MFK - FUND DOES NOT EXIST');
+    cy.get('pre').should(($el) => {
+      const result = JSON.parse($el.text());
+      expect(result.statusCode).to.be.equal(0);
+      expect(result.statusMessage).to.be.equal('Invalid MFK - FUND DOES NOT EXIST');
     });
   });
 });

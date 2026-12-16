@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/changhuixu/uiowa-mfk-project/actions/workflows/main.yml/badge.svg)](https://github.com/changhuixu/uiowa-mfk-project/actions)
 [![npm](https://img.shields.io/npm/v/@uiowa/uiowa-mfk.svg?style=flat-square)](https://www.npmjs.com/package/@uiowa/uiowa-mfk)
 
-`uiowa-mfk` is a full-fledged Angular library for MFK input. Based on this library, the demo app shows some common configurations of MFK inputs, validations, and Favorite MFK management. This library has peer dependency on Angular >=12 and [@uiowa/digit-only](https://github.com/changhuixu/ngx-digit-only), as of Nov, 2021. The version number of this library is following the major and minor version of Angular.
+`uiowa-mfk` is an Angular library for MFK input. The demo app shows common MFK input configurations, validations, and Favorite MFK management. The library requires Angular >=21 and [@uiowa/digit-only](https://github.com/changhuixu/ngx-digit-only) >=4.
 
 ## [Demo](https://changhuixu.github.io/uiowa-mfk-project/)
 
@@ -18,6 +18,7 @@
   1. Auto focus next fields when current MFK input field is full.
   1. Allow set field(s) default value(s).
   1. Allow set readonly field(s).
+  1. Configure a validation pattern for each field.
   1. Provide MFK common methods.
   1. Provide MFK validation method and service.
   1. Provide MFK change event API.

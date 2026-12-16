@@ -25,6 +25,7 @@ export class BasicDemos {
   mfk3: Mfk = { iact: '6128' } as Mfk;
   options3 = [new MfkFieldOption(MfkFieldName.IACT, '6128')];
   mfk4: Mfk = emptyMfk();
+  options4 = [new MfkFieldOption(MfkFieldName.IACT, '', false, '^6[0-9]{0,3}$')];
   mfk5 = toMfk('2604350644010000000000602652020100000000');
   mfk6 = toMfk('5104350644010000000000602652020100000000');
   outputCount = 0;

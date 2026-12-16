@@ -39,6 +39,8 @@ export class MfkFieldOption {
     public readonly readonly: boolean = false,
     public readonly valuePattern: string = '^[0-9]+$'
   ) {
+    this.valuePattern = this.valuePattern || this.numericRegex;
+
     switch (name) {
       case MfkFieldName.FUND:
         this.label = 'Fund';
@@ -89,9 +91,6 @@ export class MfkFieldOption {
     }
 
     this.width = this.length * 0.65 + 0.75;
-    if (!valuePattern) {
-      valuePattern = this.numericRegex;
-    }
     if (this.readonly) {
       if (!this.defaultValue) {
         throw new Error(
@@ -116,11 +115,11 @@ export class MfkFieldOption {
         );
       }
 
-      if (valuePattern !== this.numericRegex) {
-        reg = new RegExp(valuePattern);
+      if (this.valuePattern !== this.numericRegex) {
+        reg = new RegExp(this.valuePattern);
         if (!reg.test(defaultValue)) {
           throw new Error(
-            `The default value [${defaultValue}] for ${name.toUpperCase()} doesn't match RegEx "${valuePattern}".`
+            `The default value [${defaultValue}] for ${name.toUpperCase()} doesn't match RegEx "${this.valuePattern}".`
           );
         }
       }
