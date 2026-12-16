@@ -42,6 +42,20 @@ describe('Advanced Demos', () => {
     });
   });
 
+  it('should zero-fill an empty optional BRF field on Tab', () => {
+    cy.get('#checkbox-brf').click();
+    cy.get('#set-option2-btn').click();
+
+    cy.get('#configurable-options > uiowa-mfk-input .mfk-field:nth-child(11) input')
+      .should('have.attr', 'name', 'brf')
+      .should('have.attr', 'maxlength', '2')
+      .trigger('keydown', { key: 'Tab', code: 'Tab', keyCode: 9, which: 9 })
+      .should('have.value', '00');
+    cy.get('#mfk2-string > uiowa-mfk-string')
+      .invoke('text')
+      .should('match', /-00$/);
+  });
+
   it('should not update existing MFK after set options with default value but not readonly', () => {
     const dt = new DataTransfer();
     dt.setData('text/plain', '0201210120100100000000621900000111123555');

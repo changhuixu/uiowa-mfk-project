@@ -14,7 +14,7 @@ import { DigitOnlyDirective } from '@uiowa/digit-only';
 import { Mfk } from '../models/mfk';
 import { MfkFieldName } from '../models/mfk-field-name';
 import { MfkFieldOption } from '../models/mfk-field-option';
-import { areEqual, emptyMfk, stringify, toMfk } from '../models/mfk-tools';
+import { areEqual, emptyMfk, toMfk } from '../models/mfk-tools';
 
 @Component({
   selector: 'uiowa-mfk-input',
@@ -31,6 +31,10 @@ export class MfkInput implements OnChanges {
       .filter((o) => o.defaultValue)
       .forEach((o) => (m[o.name] = m[o.name] || o.defaultValue));
     this._options.filter((o) => o.readonly).forEach((o) => (m[o.name] = o.defaultValue));
+    // A configured optional BRF field is represented as an empty string, not undefined.
+    if (this._options.some((o) => o.name === MfkFieldName.BRF) && m.brf === undefined) {
+      m.brf = '';
+    }
     this._mfk = m;
   }
   get mfk(): Mfk {
@@ -76,15 +80,15 @@ export class MfkInput implements OnChanges {
       const mfk_temp = toMfk(pastedInput);
       if (!areEqual(this.mfk, mfk_temp)) {
         this.mfk = mfk_temp;
-        this.originalMfk = stringify(this.mfk);
+        this.originalMfk = { ...this.mfk };
         this.mfkChange.emit(this.mfk);
       }
     }
   }
 
-  private originalMfk = '';
+  private originalMfk: Mfk = emptyMfk();
   onKeydown(e: KeyboardEvent) {
-    this.originalMfk = stringify(this.mfk);
+    this.originalMfk = { ...this.mfk };
     const target = e.target as HTMLInputElement;
     const fieldName = target.name as keyof Mfk;
 
@@ -93,12 +97,14 @@ export class MfkInput implements OnChanges {
       if (target.readOnly) {
         return;
       }
-      while (this.mfk[fieldName]!.length < target.maxLength) {
-        this.mfk[fieldName] = this.mfk[fieldName]!.concat('0');
+      let value = this.mfk[fieldName] ?? '';
+      while (value.length < target.maxLength) {
+        value = value.concat('0');
       }
+      this.mfk[fieldName] = value;
       // emit now: the matching keyup may fire outside the component after Tab moves focus
-      if (this.originalMfk !== stringify(this.mfk)) {
-        this.originalMfk = stringify(this.mfk);
+      if (!areEqual(this.originalMfk, this.mfk)) {
+        this.originalMfk = { ...this.mfk };
         this.mfkChange.emit(this.mfk);
       }
       return;
@@ -121,11 +127,11 @@ export class MfkInput implements OnChanges {
     }
   }
   onKeyup(e: KeyboardEvent) {
-    if (this.originalMfk !== stringify(this.mfk)) {
+    if (!areEqual(this.originalMfk, this.mfk)) {
       this.mfkChange.emit(this.mfk);
     }
 
-    if (isNaN(Number(e.key))) {
+    if (!/^[0-9]$/.test(e.key)) {
       return; // only numbers can trigger auto jump feature.
     }
 

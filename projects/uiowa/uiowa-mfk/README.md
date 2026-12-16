@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/changhuixu/uiowa-mfk-project/actions/workflows/main.yml/badge.svg)](https://github.com/changhuixu/uiowa-mfk-project/actions)
 [![npm](https://img.shields.io/npm/v/@uiowa/uiowa-mfk.svg?style=flat-square)](https://www.npmjs.com/package/@uiowa/uiowa-mfk)
 
-`uiowa-mfk` is an Angular library for MFK input. The demo app shows common MFK input configurations, validations, and Favorite MFK management. The library requires Angular >=21 and [@uiowa/digit-only](https://github.com/changhuixu/ngx-digit-only) >=4.
+`uiowa-mfk` is an Angular library for MFK input. The demo app shows common MFK input configurations, validations, and Favorite MFK management. The library requires Angular `^22.0.0` and [@uiowa/digit-only](https://github.com/changhuixu/ngx-digit-only) `^22.0.0`. Its major version follows Angular's major version.
 
 ## [Demo](https://changhuixu.github.io/uiowa-mfk-project/)
 
