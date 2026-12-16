@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   effect,
   ElementRef,
@@ -22,7 +21,6 @@ import { areEqual, emptyMfk, stringify, toMfk } from '../models/mfk-tools';
   imports: [DigitOnlyDirective, FormsModule],
   templateUrl: './mfk-input.html',
   styleUrl: './mfk-input.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MfkInput implements OnChanges {
   private _mfk: Mfk = emptyMfk();
@@ -115,9 +113,9 @@ export class MfkInput implements OnChanges {
           continue;
         }
         const prevInputField = this.mfkInputFields().find(
-          (v) => v.el.nativeElement['name'] === this._options[i].name
+          (v) => v.inputElement['name'] === this._options[i].name,
         );
-        prevInputField?.el.nativeElement.focus();
+        prevInputField?.inputElement.focus();
         break;
       }
     }
@@ -141,9 +139,9 @@ export class MfkInput implements OnChanges {
           continue;
         }
         const nextInputField = this.mfkInputFields().find(
-          (v) => v.el.nativeElement['name'] === this._options[i].name
+          (v) => v.inputElement['name'] === this._options[i].name,
         );
-        nextInputField?.el.nativeElement.focus();
+        nextInputField?.inputElement.focus();
         break;
       }
     }

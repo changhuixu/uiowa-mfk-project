@@ -33,7 +33,7 @@ export class SplitCost {
   total = computed(() =>
     this.accounts()
       .map((x) => Number(x.percentage))
-      .reduce((a, c) => a + c, 0)
+      .reduce((a, c) => a + c, 0),
   );
   id = 0;
   errorMsgs: string[] = [];

@@ -40,17 +40,11 @@ describe('Basic Demos', () => {
       expect(el.length).to.be.equal(1);
       expect(el[0].innerText).to.be.equal('-----xxxx----');
     });
-    cy.get<HTMLElement[]>('#mfk3-string > uiowa-mfk-string > span > span').then(
-      (spans) => {
-        expect(spans.length).to.be.equal(10);
-        var result = '';
-        for (let i = 0; i < 10; i++) {
-          result += spans[i].innerText;
-        }
-        // const result = spans.map((x) => x.innerText).join(''); // this way does not work..
-        expect(result).to.be.equal('-----6128----');
-      }
-    );
+    cy.get('#mfk3-string > uiowa-mfk-string > span > span').then(($spans) => {
+      expect($spans).to.have.length(10);
+      const result = $spans.toArray().map((span) => span.innerText).join('');
+      expect(result).to.be.equal('-----6128----');
+    });
   });
 
   it('default MFK input -- typing numbers should auto jump to next field', () => {

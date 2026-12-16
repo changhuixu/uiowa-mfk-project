@@ -49,9 +49,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -94,25 +92,23 @@
     "@uiowa/uiowa-mfk": {
       "projectType": "library",
       "root": "projects/uiowa/uiowa-mfk",
-      "sourceRoot": "projects/uiowa/uiowa-mfk/src",
+      "sourceRoot": "projects/uiowa/uiowa-mfk",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "configurations": {
             "production": {
               "tsConfig": "projects/uiowa/uiowa-mfk/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/uiowa/uiowa-mfk/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
-          "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
+          "defaultConfiguration": "production",
           "options": {
-            "tsConfig": "projects/uiowa/uiowa-mfk/tsconfig.spec.json"
+            "tsConfig": "projects/uiowa/uiowa-mfk/tsconfig.lib.json",
+            "outputPath": "dist/uiowa/uiowa-mfk"
           }
         }
       }

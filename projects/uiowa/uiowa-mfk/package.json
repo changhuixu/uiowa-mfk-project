@@ -1,6 +1,9 @@
 {
   "name": "@uiowa/uiowa-mfk",
   "version": "21.1.0",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "author": "Changhui Xu <changhui-xu@uiowa.edu>",
   "description": "mfk, uiowa-mfk, uiowa-favorite-mfk, mfk-string",
   "keywords": [
@@ -18,9 +21,6 @@
     "@angular/common": ">=21.0.0",
     "@angular/core": ">=21.0.0",
     "@uiowa/digit-only": ">=4.0.0"
-  },
-  "dependencies": {
-    "tslib": "^2.3.0"
   },
   "sideEffects": false
 }

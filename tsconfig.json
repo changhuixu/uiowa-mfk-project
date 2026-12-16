@@ -33,9 +33,6 @@
     },
     {
       "path": "./projects/uiowa/uiowa-mfk/tsconfig.lib.json"
-    },
-    {
-      "path": "./projects/uiowa/uiowa-mfk/tsconfig.spec.json"
     }
   ]
 }
