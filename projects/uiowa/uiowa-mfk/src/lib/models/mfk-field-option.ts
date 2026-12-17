@@ -1,5 +1,8 @@
-import { Mfk } from './mfk';
-import { MfkFieldName } from './mfk-field-name';
+import type { Mfk } from './mfk';
+import {
+  MFK_FIELD_METADATA,
+  MFK_NUMERIC_PATTERN,
+} from './mfk-field-name';
 
 /**
  * Options for MFK field.
@@ -16,7 +19,7 @@ export class MfkFieldOption {
   readonly label: string;
   readonly width: number;
   readonly length: number;
-  private readonly numericRegex = '^[0-9]+$';
+  private readonly numericRegex = MFK_NUMERIC_PATTERN;
   /**
    * Options for MFK field.
    *
@@ -41,54 +44,12 @@ export class MfkFieldOption {
   ) {
     this.valuePattern = this.valuePattern || this.numericRegex;
 
-    switch (name) {
-      case MfkFieldName.FUND:
-        this.label = 'Fund';
-        this.length = 3;
-        break;
-      case MfkFieldName.ORG:
-        this.label = 'Org';
-        this.length = 2;
-        break;
-      case MfkFieldName.DEPT:
-        this.label = 'Dept';
-        this.length = 4;
-        break;
-      case MfkFieldName.SUBDEPT:
-        this.label = 'Subdept';
-        this.length = 5;
-        break;
-      case MfkFieldName.GRANTPGM:
-        this.label = `Grant/Pgm`;
-        this.length = 8;
-        break;
-      case MfkFieldName.IACT:
-        this.label = 'Iact';
-        this.length = 4;
-        break;
-      case MfkFieldName.OACT:
-        this.label = 'Oact';
-        this.length = 3;
-        break;
-      case MfkFieldName.DACT:
-        this.label = 'Dact';
-        this.length = 5;
-        break;
-      case MfkFieldName.FN:
-        this.label = 'Fn';
-        this.length = 2;
-        break;
-      case MfkFieldName.CCTR:
-        this.label = 'Cctr';
-        this.length = 4;
-        break;
-      case MfkFieldName.BRF:
-        this.label = 'Brf';
-        this.length = 2;
-        break;
-      default:
-        throw new Error(`MFK field name [${name.toUpperCase()}] is invalid.`);
+    if (!Object.prototype.hasOwnProperty.call(MFK_FIELD_METADATA, name)) {
+      throw new Error(`MFK field name [${name.toUpperCase()}] is invalid.`);
     }
+    const metadata = MFK_FIELD_METADATA[name];
+    this.label = metadata.label;
+    this.length = metadata.length;
 
     this.width = this.length * 0.65 + 0.75;
     if (this.readonly) {

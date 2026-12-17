@@ -1,8 +1,13 @@
-import { Mfk } from './mfk';
-import { MfkFieldName } from './mfk-field-name';
+import type { Mfk } from './mfk';
+import {
+  MFK_FIELDS,
+  MFK_FIELD_METADATA,
+  MFK_STRING_FIELDS,
+  MfkFieldName,
+} from './mfk-field-name';
 
 /**
- * checks the equality of two Mfk objects
+ * Checks equality of the defined MFK fields; omitted and undefined optional fields are equivalent.
  * @param mfk1 an Mfk object
  * @param mfk2 an Mfk object
  */
@@ -10,11 +15,8 @@ export function areEqual(mfk1: Mfk, mfk2: Mfk): boolean {
   if (!mfk1 || !mfk2) {
     return false;
   }
-  if (Object.keys(mfk1).length !== Object.keys(mfk2).length) {
-    return false;
-  }
-  for (const k of Object.keys(mfk1)) {
-    if (mfk1[k as keyof Mfk] !== mfk2[k as keyof Mfk]) {
+  for (const field of MFK_FIELDS) {
+    if (mfk1[field] !== mfk2[field]) {
       return false;
     }
   }
@@ -22,18 +24,17 @@ export function areEqual(mfk1: Mfk, mfk2: Mfk): boolean {
 }
 
 /**
- * converts an Mfk object to a string by joining 10 fields with '-' symbol.
+ * Converts present standard MFK fields to a hyphen-separated string in canonical field order.
  * @param mfk An Mfk object
  */
 export function stringify(mfk: Mfk | null): string {
   if (!mfk) {
     return '';
   }
-  const s = Object.keys(mfk)
-    .filter((k) => k !== MfkFieldName.BRF)
-    .map((k) => mfk[k as keyof Mfk])
+  return MFK_STRING_FIELDS
+    .filter((field) => Object.prototype.hasOwnProperty.call(mfk, field))
+    .map((field) => mfk[field])
     .join('-');
-  return s;
 }
 
 /**
@@ -55,17 +56,13 @@ export function emptyMfk(): Mfk {
 }
 
 /**
- * checks if an Mfk object is in a valid format
+ * Checks that an MFK has the expected field lengths and contains only digits.
  */
 export function validFormat(mfk: Mfk): boolean {
-  var mfkString = stringify(mfk);
-  if (mfkString.length !== 49) {
+  if (!mfk) {
     return false;
   }
-  if (mfk.brf && mfk.brf.length !== 2) {
-    return false;
-  }
-  return true;
+  return validateStructure(mfk).length === 0;
 }
 
 /**
@@ -77,50 +74,36 @@ export function validMfkString(mfkString: string): boolean {
 }
 
 /**
- * checks if each field of an Mfk object is in a valid format
- * returns an array of error messages
- * If the format is valid, then the returning array is empty.
+ * Checks each required field's length and numeric content, plus the optional BRF field when provided.
+ * Returns an empty array when the MFK has a valid structure.
  */
 export function validateStructure(mfk: Mfk): string[] {
   const result: string[] = [];
-  if (mfk.fund?.length !== 3) {
-    result.push(`Invalid Fund: Length is incorrect (must be 3 digits)`);
-  }
-  if (mfk.org?.length !== 2) {
-    result.push(`Invalid Org: Length is incorrect (must be 2 digits)`);
-  }
-  if (mfk.dept?.length !== 4) {
-    result.push(`Invalid Dept: Length is incorrect (must be 4 digits)`);
-  }
-  if (mfk.subdept?.length !== 5) {
-    result.push(`Invalid Subdept: Length is incorrect (must be 5 digits)`);
-  }
-  if (mfk.grantpgm?.length !== 8) {
-    result.push(`Invalid Grant/Pgm: Length is incorrect (must be 8 digits)`);
-  }
-  if (mfk.iact?.length !== 4) {
-    result.push(`Invalid Iact: Length is incorrect (must be 4 digits)`);
-  }
-  if (mfk.oact?.length !== 3) {
-    result.push(`Invalid Oact: Length is incorrect (must be 3 digits)`);
-  }
-  if (mfk.dact?.length !== 5) {
-    result.push(`Invalid Dact: Length is incorrect (must be 5 digits)`);
-  }
-  if (mfk.fn?.length !== 2) {
-    result.push(`Invalid Fn: Length is incorrect (must be 2 digits)`);
-  }
-  if (mfk.cctr?.length !== 4) {
-    result.push(`Invalid Cctr: Length is incorrect (must be 4 digits)`);
-  }
-  if (mfk.brf && mfk.brf.length !== 2) {
-    result.push(`Invalid Brf: Length is incorrect (must be 2 digits)`);
+
+  for (const field of MFK_FIELDS) {
+    const value = mfk[field];
+    if (field === MfkFieldName.BRF && (value === undefined || value === '')) {
+      continue;
+    }
+
+    const { label, length } = MFK_FIELD_METADATA[field];
+    if (typeof value !== 'string' || value.length !== length) {
+      result.push(`Invalid ${label}: Length is incorrect (must be ${length} digits)`);
+    }
+    if (
+      typeof value !== 'string' ||
+      value.length === 0 ||
+      [...value].some((character) => character < '0' || character > '9')
+    ) {
+      result.push(`Invalid ${label}: Value must contain digits only`);
+    }
   }
   return result;
 }
 
 /**
- * Convert a string to an MFK object
+ * Converts a string to an MFK object. Non-digits are stripped; the first 40 digits form the standard
+ * fields, and digits 41-42 form BRF when both are present. Any remaining digits are ignored.
  * @param mfkString MFK string
  * @returns MFK object
  */

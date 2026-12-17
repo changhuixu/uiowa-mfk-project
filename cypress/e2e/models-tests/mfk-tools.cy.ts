@@ -3,7 +3,9 @@ import {
   areEqual,
   emptyMfk,
   stringify,
+  toMfk,
   validFormat,
+  validateStructure,
 } from '../../../projects/uiowa/uiowa-mfk/src/lib/models/mfk-tools';
 
 describe('Unit Test MfkTools functions', () => {
@@ -17,6 +19,12 @@ describe('Unit Test MfkTools functions', () => {
     it('should return true for two empty Mfk objects', () => {
       const m1: Mfk = {} as Mfk;
       const m2: Mfk = {} as Mfk;
+      expect(areEqual(m1, m2)).to.be.true;
+    });
+
+    it('should ignore extra properties and treat undefined BRF like omitted BRF', () => {
+      const m1 = emptyMfk();
+      const m2 = { ...emptyMfk(), brf: undefined, extra: 'ignored' } as Mfk;
       expect(areEqual(m1, m2)).to.be.true;
     });
 
@@ -165,6 +173,24 @@ describe('Unit Test MfkTools functions', () => {
         '020-12-1012-01001-00000000-6219-000-00111-12-3555'
       );
     });
+
+    it('should stringify fields in canonical order regardless of object property order', () => {
+      const m = {
+        cctr: '3555',
+        fn: '12',
+        dact: '00111',
+        oact: '000',
+        iact: '6219',
+        grantpgm: '00000000',
+        subdept: '01001',
+        dept: '1012',
+        org: '12',
+        fund: '020',
+      } as Mfk;
+      expect(stringify(m)).to.equal(
+        '020-12-1012-01001-00000000-6219-000-00111-12-3555'
+      );
+    });
   });
 
   context('emptyMfk function tests', () => {
@@ -238,6 +264,28 @@ describe('Unit Test MfkTools functions', () => {
         brf: '00',
       } as Mfk;
       expect(validFormat(m)).to.be.true;
+    });
+
+    it('should reject fields with incorrect individual lengths even when total length matches', () => {
+      const mfk = toMfk('0201210120100100000000621900000111123555');
+      const malformed = { ...mfk, fund: '0', org: '1234' };
+      expect(stringify(malformed)).to.have.length(stringify(mfk).length);
+      expect(validFormat(malformed)).to.be.false;
+    });
+
+    it('should reject non-numeric field values', () => {
+      const mfk = { ...toMfk('0201210120100100000000621900000111123555'), dept: '10a2' };
+      expect(validateStructure(mfk)).to.include('Invalid Dept: Value must contain digits only');
+      expect(validFormat(mfk)).to.be.false;
+    });
+
+    it('should reject non-numeric BRF values when provided', () => {
+      const mfk = {
+        ...toMfk('0201210120100100000000621900000111123555'),
+        brf: 'aa',
+      };
+      expect(validateStructure(mfk)).to.include('Invalid Brf: Value must contain digits only');
+      expect(validFormat(mfk)).to.be.false;
     });
   });
 });

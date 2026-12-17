@@ -31,7 +31,7 @@ export class AdvancedDemos {
     MfkFieldName.CCTR,
   ];
   withBrf: boolean = false;
-  field = MfkFieldName.IACT;
+  field: keyof Mfk = MfkFieldName.IACT;
   defaultValue = '6218';
   isReadonly = false;
   mfk1: Mfk = emptyMfk();

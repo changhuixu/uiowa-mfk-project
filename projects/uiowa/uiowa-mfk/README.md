@@ -20,7 +20,7 @@
   1. Allow set readonly field(s).
   1. Configure a validation pattern for each field.
   1. Provide MFK common methods.
-  1. Provide MFK validation method and service.
+  1. Provide MFK validation utilities.
   1. Provide MFK change event API.
 
 - `uiowa-mfk-string` component
@@ -30,7 +30,7 @@
 
 - `mfkString` pipe and `whoKeyString` pipe
 
-## Other possible features
+## Demo application features (not included in this library package)
 
 - `uiowa-favorite-mfk`
 

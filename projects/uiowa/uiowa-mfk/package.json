@@ -5,12 +5,12 @@
     ".": "./src/public-api.ts"
   },
   "author": "Changhui Xu <changhui-xu@uiowa.edu>",
-  "description": "mfk, uiowa-mfk, uiowa-favorite-mfk, mfk-string",
+  "description": "Angular components and utilities for entering, validating, and displaying University of Iowa MFKs.",
   "keywords": [
     "Angular",
     "uiowa",
     "mfk",
-    "favorite"
+    "validation"
   ],
   "repository": {
     "type": "git",
