@@ -22,8 +22,8 @@ interface MfkValidationResult {
 }
 
 @Component({
-  selector: 'app-mfk-validations',
   imports: [MfkInput, MfkString, JsonPipe],
+  selector: 'app-mfk-validations',
   templateUrl: './mfk-validations.html',
   styleUrl: './mfk-validations.css',
 })

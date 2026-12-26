@@ -18,8 +18,8 @@ import { MfkFieldOption } from '../models/mfk-field-option';
 import { areEqual, emptyMfk, toMfk } from '../models/mfk-tools';
 
 @Component({
-  selector: 'uiowa-mfk-input',
   imports: [DigitOnlyDirective, FormsModule],
+  selector: 'uiowa-mfk-input',
   templateUrl: './mfk-input.html',
   styleUrl: './mfk-input.css',
 })

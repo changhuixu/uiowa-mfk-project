@@ -13,8 +13,8 @@ import {
 } from '../../../projects/uiowa/uiowa-mfk/src/public-api';
 
 @Component({
-  selector: 'app-basic-demos',
   imports: [MfkInput, MfkString, MfkStringPipe, WhoKeyStringPipe, FormsModule],
+  selector: 'app-basic-demos',
   templateUrl: './basic-demos.html',
   styleUrl: './basic-demos.css',
 })

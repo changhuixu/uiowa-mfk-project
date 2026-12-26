@@ -3,7 +3,6 @@ import { Mfk } from '../models/mfk';
 
 @Component({
   selector: 'uiowa-mfk-string',
-  imports: [],
   template: ` @if (mfk(); as mfk) {
     <span>
       <span>{{ mfk.fund }}</span>

@@ -17,8 +17,8 @@ interface Account {
 }
 
 @Component({
-  selector: 'app-split-cost',
   imports: [MfkInput, JsonPipe, FormsModule],
+  selector: 'app-split-cost',
   templateUrl: './split-cost.html',
   styleUrl: './split-cost.css',
 })

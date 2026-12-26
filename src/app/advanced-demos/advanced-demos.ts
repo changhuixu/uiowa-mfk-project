@@ -12,8 +12,8 @@ import {
 } from '../../../projects/uiowa/uiowa-mfk/src/public-api';
 
 @Component({
-  selector: 'app-advanced-demos',
   imports: [MfkInput, MfkString, JsonPipe, FormsModule],
+  selector: 'app-advanced-demos',
   templateUrl: './advanced-demos.html',
   styleUrl: './advanced-demos.css',
 })

@@ -11,8 +11,8 @@ import {
 import { FavoriteMfk, FavoriteMfkService } from './favorite-mfk.service';
 
 @Component({
-  selector: 'app-favorite-mfk-demo',
   imports: [MfkInput, MfkString, FormsModule],
+  selector: 'app-favorite-mfk-demo',
   templateUrl: './favorite-mfk-demo.html',
   styleUrl: './favorite-mfk-demo.css',
 })
