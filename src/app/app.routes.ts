@@ -15,6 +15,10 @@ export const routes: Routes = [
     loadComponent: () => import('./split-cost/split-cost').then((m) => m.SplitCost),
   },
   {
+    path: 'add-mfk',
+    loadComponent: () => import('./add-mfk/add-mfk').then((m) => m.AddMfk),
+  },
+  {
     path: 'favorite-mfk',
     loadComponent: () =>
       import('./favorite-mfk-demo/favorite-mfk-demo').then((m) => m.FavoriteMfkDemo),

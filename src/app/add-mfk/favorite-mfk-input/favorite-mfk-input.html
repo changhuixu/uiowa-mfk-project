@@ -1,0 +1,76 @@
+<button type="button" class="btn btn-link text-nowrap p-0" (click)="open(addNewModal)">
+  {{ btnText() }}
+</button>
+
+<ng-template #addNewModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-title">{{ btnText() }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-3">
+    @if(favoriteMfks.length){
+    <div class="mb-3">
+      <label for="favorite-select" class="fw-bold mb-2">
+        Please select one of your saved favorite MFKs or enter a new MFK below
+      </label>
+      <select
+        class="form-select w-auto ms-3"
+        id="favorite-select"
+        [(ngModel)]="selectedMfk"
+        (ngModelChange)="onMfkSelected($event.mfk)"
+      >
+        <option [ngValue]="null" disabled>Select a favorite MFK</option>
+        @for(o of favoriteMfks; track o.id){
+        <option [ngValue]="o">{{ o.alias }}: {{ o.mfk | whoKeyString }}</option>
+        }
+      </select>
+    </div>
+    } @else {
+    <p>Please enter an MFK below:</p>
+    }
+
+    <div class="ms-3">
+      <uiowa-mfk-input [(mfk)]="mfk" (mfkChange)="mfkChanged($event)" [options]="options" />
+    </div>
+
+    @if(showAdd){
+    <div class="m-3 p-2 border">
+      <div class="">
+        <fa-icon [icon]="faLightbulb" class="text-warning" aria-hidden="true" />
+        <span class="fst-italic"> You can save this MFK as a favorite MFK for future usage. </span>
+      </div>
+      <div class="p-3">
+        <div class="mb-2">
+          <label for="alias" class="fw-bold mb-1">
+            Please provide an Alias for this MFK if you want to save it as a favorite (otherwise,
+            leave it as empty):
+          </label>
+          <input
+            type="text"
+            id="alias"
+            class="form-control"
+            style="max-width: 300px"
+            [(ngModel)]="alias"
+            maxlength="50"
+          />
+        </div>
+      </div>
+    </div>
+    }
+
+    <div class="mt-3 mb-5">
+      <ul class="text-danger">
+        @for(m of errorMessages; track $index){
+        <li>{{ m }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="modal-footer py-2">
+    <button type="button" class="btn btn-outline-dark me-2" (click)="modal.close()">Cancel</button>
+    <button type="button" [disabled]="busy()" class="btn btn-primary" (click)="save()">
+      @if(busy()){ Adding <loading-bar /> } @else { @if(alias) { Save this MFK as a favorite and use
+      it } @else { Use this MFK } }
+    </button>
+  </div>
+</ng-template>

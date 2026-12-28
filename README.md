@@ -7,6 +7,8 @@
 
 ## [Demo](https://changhuixu.github.io/uiowa-mfk-project/)
 
+The Favorite MFK Input demo keeps favorites in memory and checks MFK format only.
+
 ## Features
 
 - `uiowa-mfk-input`
@@ -21,7 +23,8 @@
   1. Configure a validation pattern for each field.
   1. Provide MFK common methods.
   1. Provide MFK validation method and service.
-  1. Provide MFK change event API.
+  1. Emit MFK changes for input edits, including paste and deletion.
+  1. Normalize simultaneous MFK and option updates before emitting the resulting value.
 
 - `uiowa-mfk-string`
 

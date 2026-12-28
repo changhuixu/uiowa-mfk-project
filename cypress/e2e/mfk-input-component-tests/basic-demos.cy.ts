@@ -31,6 +31,14 @@ describe('Basic Demos', () => {
     ).should('have.css', 'text-align', 'center');
   });
 
+  it('uses the visible field label as the accessible name', () => {
+    cy.get<HTMLInputElement>('#default input[name="grantpgm"]').then(($input) => {
+      expect($input).not.to.have.attr('aria-label');
+      expect($input[0].labels).to.have.length(1);
+      expect($input[0].labels![0].textContent!.trim()).to.equal('Grant/Pgm');
+    });
+  });
+
   it('should display correct initial MFK strings for all basic demos', () => {
     cy.get('#mfk1-string > uiowa-mfk-string ').then((el) => {
       expect(el.length).to.be.equal(1);
@@ -58,6 +66,34 @@ describe('Basic Demos', () => {
 
   it('should emit the initial MFK value once', () => {
     cy.get('#outputCount-string').should('have.text', 'Output Count: 1');
+  });
+
+  it('emits only the complete MFK when pasting a full MFK', () => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '240-16-2933-00000-53330450-6218-000-00000-30-0000');
+    cy.get('#default-output input[name="fund"]').then(($input) => {
+      $input[0].dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      }));
+    });
+    cy.get('#outputCount-string').should('have.text', 'Output Count: 2');
+  });
+
+  it('updates the MFK after a partial paste and deletion', () => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '24');
+    cy.get('#default input[name="fund"]').then(($input) => {
+      $input[0].dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      }));
+    });
+    cy.get('#mfk1-string > uiowa-mfk-string').should('have.text', '24---------');
+    cy.get('#default input[name="fund"]').clear();
+    cy.get('#mfk1-string > uiowa-mfk-string').should('have.text', '---------');
   });
 
   it('default MFK input -- typing numbers should auto jump to next field', () => {

@@ -1,0 +1,6 @@
+<h2>Add an MFK</h2>
+<p>Favorites are stored only while this demo is open. Validation checks the MFK format only.</p>
+<app-favorite-mfk-input (mfkAdded)="mfk.set($event)" />
+@if (mfk(); as selectedMfk) {
+  <p id="added-mfk" class="mt-3">Selected MFK: <uiowa-mfk-string [mfk]="selectedMfk" /></p>
+}

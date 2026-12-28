@@ -1,4 +1,28 @@
+import { MfkFieldOption } from '../../../projects/uiowa/uiowa-mfk/src/lib/models/mfk-field-option';
+import { MfkFieldName } from '../../../projects/uiowa/uiowa-mfk/src/lib/models/mfk-field-name';
+import { emptyMfk, toMfk } from '../../../projects/uiowa/uiowa-mfk/src/lib/models/mfk-tools';
+
 describe('Advanced Demos', () => {
+  function updateMfkAndOptions(mfk: ReturnType<typeof toMfk> | 'current') {
+    cy.get('app-advanced-demos').then(($host) => {
+      cy.window().then((win) => {
+        const ng = (win as typeof win & {
+          ng: {
+            getComponent(element: Element): {
+              mfk1: ReturnType<typeof toMfk>;
+              options1: MfkFieldOption[];
+            };
+            applyChanges(component: object): void;
+          };
+        }).ng;
+        const demo = ng.getComponent($host[0]);
+        demo.mfk1 = mfk === 'current' ? { ...demo.mfk1 } : mfk;
+        demo.options1 = [new MfkFieldOption(MfkFieldName.IACT, '6218', true)];
+        ng.applyChanges(demo);
+      });
+    });
+  }
+
   beforeEach(() => {
     cy.visit('#/advanced-demos');
   });
@@ -22,6 +46,46 @@ describe('Advanced Demos', () => {
       .should('have.text', 'Output Count: 1');
     cy.get('#refresh-options1-btn').click();
     cy.get('#mfk1-change-count').should('have.text', 'Output Count: 1');
+  });
+
+  it('emits one normalized value when the parent updates the MFK and options together', () => {
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 1');
+    updateMfkAndOptions(toMfk('0201210120100100000000621900000111123555'));
+    cy.get('#mfk1-string > uiowa-mfk-string')
+      .should('have.text', '020-12-1012-01001-00000000-6218-000-00111-12-3555');
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 2');
+  });
+
+  it('emits an option change when the parent also provides an equivalent MFK', () => {
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 1');
+    updateMfkAndOptions('current');
+    cy.get('#mfk1-string > uiowa-mfk-string').should('have.text', '-----6218----');
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 2');
+    updateMfkAndOptions('current');
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 2');
+    updateMfkAndOptions({ ...emptyMfk(), iact: '1234' });
+    cy.get('#mfk1-string > uiowa-mfk-string').should('have.text', '-----6218----');
+    cy.get('#mfk1-change-count').should('have.text', 'Output Count: 3');
+  });
+
+  it('emits only the full MFK when an edit and paste occur in the same turn', () => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '240-16-2933-00000-53330450-6218-000-00000-30-0000');
+    cy.get<HTMLInputElement>('#mfk-change-snapshots input[name="fund"]').then(($input) => {
+      const input = $input[0];
+      input.value = '2';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      }));
+    });
+    cy.get('#mfk3-changes').should(($el) => {
+      const events = JSON.parse($el.text());
+      expect(events).to.have.length(2);
+      expect(events[1]).to.deep.equal(toMfk('2401629330000053330450621800000000300000'));
+    });
   });
 
   it('should emit MFK snapshots instead of a mutable reference', () => {

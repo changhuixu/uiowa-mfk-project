@@ -26,6 +26,7 @@ import { areEqual, emptyMfk, toMfk } from '../models/mfk-tools';
 export class MfkInput implements OnChanges {
   private _mfk: Mfk = emptyMfk();
   private _optionsEffectMfk?: Mfk;
+  private _lastEmittedMfk?: Mfk;
   @Input()
   set mfk(mfk: Mfk) {
     // Keep normalization here for both parent values and option changes. Do not emit here:
@@ -83,17 +84,30 @@ export class MfkInput implements OnChanges {
       return;
     }
 
+    // The setter may have run before the new options were assigned.
+    if (changes['options'] && change.currentValue) {
+      this.mfk = change.currentValue;
+    }
+
     const optionsEffectMfk = this._optionsEffectMfk;
     this._optionsEffectMfk = undefined;
     if (
       change.firstChange ||
       !change.currentValue ||
-      (optionsEffectMfk && areEqual(change.currentValue, optionsEffectMfk))
+      (this._lastEmittedMfk &&
+        areEqual(change.currentValue, this._lastEmittedMfk) &&
+        areEqual(this.mfk, this._lastEmittedMfk)) ||
+      (optionsEffectMfk &&
+        areEqual(change.currentValue, optionsEffectMfk) &&
+        areEqual(this.mfk, optionsEffectMfk))
     ) {
       return;
     }
 
-    if (areEqual(change.previousValue, change.currentValue)) {
+    if (
+      areEqual(change.previousValue, change.currentValue) &&
+      (!changes['options'] || (this._lastEmittedMfk && areEqual(this._lastEmittedMfk, this.mfk)))
+    ) {
       return;
     }
 
@@ -109,15 +123,24 @@ export class MfkInput implements OnChanges {
       const mfk_temp = toMfk(pastedInput);
       if (!areEqual(this.mfk, mfk_temp)) {
         this.mfk = mfk_temp;
-        this.originalMfk = { ...this.mfk };
         this.emitMfkChange();
       }
     }
   }
 
-  private originalMfk: Mfk = emptyMfk();
+  updateField(fieldName: keyof Mfk, value: string) {
+    if (this.mfk[fieldName] !== value) {
+      this.mfk[fieldName] = value;
+      // A full-MFK paste also triggers an input event before the paste handler runs.
+      queueMicrotask(() => {
+        if (!this._lastEmittedMfk || !areEqual(this._lastEmittedMfk, this.mfk)) {
+          this.emitMfkChange();
+        }
+      });
+    }
+  }
+
   onKeydown(e: KeyboardEvent) {
-    this.originalMfk = { ...this.mfk };
     const target = e.target as HTMLInputElement;
     const fieldName = target.name as keyof Mfk;
 
@@ -126,14 +149,14 @@ export class MfkInput implements OnChanges {
       if (target.readOnly) {
         return;
       }
-      let value = this.mfk[fieldName] ?? '';
+      const originalValue = this.mfk[fieldName] ?? '';
+      let value = originalValue;
       while (value.length < target.maxLength) {
         value = value.concat('0');
       }
       this.mfk[fieldName] = value;
       // emit now: the matching keyup may fire outside the component after Tab moves focus
-      if (!areEqual(this.originalMfk, this.mfk)) {
-        this.originalMfk = { ...this.mfk };
+      if (value !== originalValue) {
         this.emitMfkChange();
       }
       return;
@@ -157,10 +180,6 @@ export class MfkInput implements OnChanges {
     }
   }
   onKeyup(e: KeyboardEvent) {
-    if (!areEqual(this.originalMfk, this.mfk)) {
-      this.emitMfkChange();
-    }
-
     if (!/^[0-9]$/.test(e.key)) {
       return; // only numbers can trigger auto jump feature.
     }
@@ -212,6 +231,8 @@ export class MfkInput implements OnChanges {
   }
 
   private emitMfkChange(): void {
-    this.mfkChange.emit({ ...this.mfk });
+    const mfk = { ...this.mfk };
+    this._lastEmittedMfk = { ...mfk };
+    this.mfkChange.emit(mfk);
   }
 }

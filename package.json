@@ -33,8 +33,13 @@
     "@angular/forms": "^22.3.3",
     "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.3",
+    "@fortawesome/angular-fontawesome": "^5.1.0",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@uiowa/digit-only": "^22.0.0",
+    "@uiowa/spinner": "^22.0.0",
     "bootstrap": "^5.3.9",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
