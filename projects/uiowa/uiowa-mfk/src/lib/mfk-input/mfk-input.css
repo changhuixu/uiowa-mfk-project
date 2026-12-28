@@ -35,6 +35,27 @@
   border-radius: 0.25rem;
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
+
+.mfk-field input[maxlength='2'] {
+  width: 2.05rem;
+}
+
+.mfk-field input[maxlength='3'] {
+  width: 2.7rem;
+}
+
+.mfk-field input[maxlength='4'] {
+  width: 3.35rem;
+}
+
+.mfk-field input[maxlength='5'] {
+  width: 4rem;
+}
+
+.mfk-field input[maxlength='8'] {
+  width: 5.95rem;
+}
+
 .mfk-field input:focus {
   color: #212529;
   background-color: #fff;

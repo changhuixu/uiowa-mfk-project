@@ -39,6 +39,54 @@ describe('Basic Demos', () => {
     });
   });
 
+  it('sizes fields through the stylesheet without inline styles', () => {
+    cy.get<HTMLInputElement>('#default uiowa-mfk-input input').should(($inputs) => {
+      expect($inputs).to.have.length(10);
+      for (const input of $inputs) {
+        const view = input.ownerDocument.defaultView!;
+        const rem = parseFloat(view.getComputedStyle(input.ownerDocument.documentElement).fontSize);
+        const width = parseFloat(view.getComputedStyle(input).width);
+        expect(input.hasAttribute('style')).to.equal(false);
+        expect(width).to.be.closeTo((input.maxLength * 0.65 + 0.75) * rem, 0.1);
+      }
+    });
+  });
+
+  it('works inside a parent form without registering its fields in the Angular form', () => {
+    cy.get('#parent-form #reference').type('example');
+    cy.get('#parent-form input[name="fund"]').type('12');
+    cy.get('#parent-form-values').should(($value) => {
+      expect(JSON.parse($value.text())).to.deep.equal({ reference: 'example' });
+    });
+    cy.get<HTMLFormElement>('#parent-form').then(($form) => {
+      const form = $form[0];
+      expect(form.querySelector('form')).to.be.null;
+      const fund = form.querySelector<HTMLInputElement>('input[name="fund"]');
+      expect(fund?.form).to.equal(form);
+      const values = new FormData(form);
+      expect(values.get('reference')).to.equal('example');
+      expect(values.get('fund')).to.equal('12');
+      const onSubmit = cy.stub().callsFake((event: Event) => event.preventDefault());
+      form.addEventListener('submit', onSubmit);
+      form.requestSubmit();
+      expect(onSubmit).to.have.been.calledOnce;
+    });
+  });
+
+  it('works inside a reactive form without registering its fields in the form group', () => {
+    cy.get('#reactive-parent-form #reactive-reference').type('example');
+    cy.get('#reactive-parent-form input[name="fund"]').type('12');
+    cy.get('#reactive-parent-form-values').should(($value) => {
+      expect(JSON.parse($value.text())).to.deep.equal({ reference: 'example' });
+    });
+    cy.get<HTMLFormElement>('#reactive-parent-form').then(($form) => {
+      const form = $form[0];
+      expect(form.querySelector('form')).to.be.null;
+      expect(form.querySelector<HTMLInputElement>('input[name="fund"]')?.form).to.equal(form);
+      expect(new FormData(form).get('fund')).to.equal('12');
+    });
+  });
+
   it('should display correct initial MFK strings for all basic demos', () => {
     cy.get('#mfk1-string > uiowa-mfk-string ').then((el) => {
       expect(el.length).to.be.equal(1);

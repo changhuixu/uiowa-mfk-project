@@ -11,7 +11,7 @@ describe('Unit Test MfkFieldOption class', () => {
   it('should be a valid MFK field option', () => {
     const option = new MfkFieldOption(MfkFieldName.IACT, '6128');
     expect(option.length).to.be.equal(4);
-    expect(option.width).to.be.equal(3.35);
+    expect(option).not.to.have.property('width');
     expect(option.label).to.be.equal('Iact');
     expect(option.readonly).to.be.false;
     expect(option.valuePattern).to.be.equal('^[0-9]+$');
@@ -45,7 +45,6 @@ describe('Unit Test MfkFieldOption class', () => {
       '^612[0-9]$'
     );
     expect(option.length).to.be.equal(4);
-    expect(option.width).to.be.equal(3.35);
     expect(option.label).to.be.equal('Iact');
     expect(option.defaultValue).to.be.equal('6128');
     expect(option.readonly).to.be.false;
@@ -57,7 +56,6 @@ describe('Unit Test MfkFieldOption class', () => {
     );
     const option = new MfkFieldOption(MfkFieldName.IACT, '6218', true);
     expect(option.length).to.be.equal(4);
-    expect(option.width).to.be.equal(3.35);
     expect(option.label).to.be.equal('Iact');
     expect(option.defaultValue).to.be.equal('6218');
     expect(option.readonly).to.be.true;
@@ -66,7 +64,6 @@ describe('Unit Test MfkFieldOption class', () => {
   it('should allow any non-empty readonly MFK field', () => {
     const option = new MfkFieldOption(MfkFieldName.IACT, 'xxxx', true);
     expect(option.length).to.be.equal(4);
-    expect(option.width).to.be.equal(3.35);
     expect(option.label).to.be.equal('Iact');
     expect(option.defaultValue).to.be.equal('xxxx');
     expect(option.readonly).to.be.true;

@@ -17,7 +17,6 @@ import {
  */
 export class MfkFieldOption {
   readonly label: string;
-  readonly width: number;
   readonly length: number;
   private readonly numericRegex = MFK_NUMERIC_PATTERN;
   /**
@@ -51,7 +50,6 @@ export class MfkFieldOption {
     this.label = metadata.label;
     this.length = metadata.length;
 
-    this.width = this.length * 0.65 + 0.75;
     if (this.readonly) {
       if (!this.defaultValue) {
         throw new Error(

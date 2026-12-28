@@ -33,6 +33,17 @@ The Favorite MFK Input demo keeps favorites in memory and checks MFK format only
 
 - `mfkString` pipe and `whoKeyString` pipe
 
+## Field widths
+
+Field widths are defined in the component stylesheet; `MfkFieldOption` no longer exposes `width`.
+
+## Using the input in a form
+
+`uiowa-mfk-input` can be placed inside a parent form. Its internal Angular controls are standalone
+and do not contribute to the parent Angular form's value or validity; use `[(mfk)]` or
+`(mfkChange)` to access the MFK. Native form submissions and browser validation still include
+the individual named MFK inputs, so multiple MFK inputs produce repeated field names.
+
 ## Other possible features
 
 - `uiowa-favorite-mfk`

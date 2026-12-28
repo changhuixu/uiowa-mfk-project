@@ -130,6 +130,9 @@ describe('Advanced Demos', () => {
     cy.get('#configurable-options > uiowa-mfk-input > .mfk-container  input').then(($el) => {
       expect($el.length).to.be.equal(11);
     });
+    cy.get('#configurable-options input[name="org"]').invoke('css', 'width').then((width) => {
+      cy.get('#configurable-options input[name="brf"]').should('have.css', 'width', width);
+    });
   });
 
   it('should zero-fill an empty optional BRF field on Tab', () => {

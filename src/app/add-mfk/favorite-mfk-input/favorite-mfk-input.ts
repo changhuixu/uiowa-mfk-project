@@ -4,6 +4,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faLightbulb } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { LoadingBar } from '@uiowa/spinner';
+import { finalize } from 'rxjs/operators';
 import {
   areEqual,
   emptyMfk,
@@ -14,7 +15,6 @@ import {
   validateStructure,
   WhoKeyStringPipe,
 } from '../../../../projects/uiowa/uiowa-mfk/src/public-api';
-import { finalize } from 'rxjs/operators';
 import { FavoriteMfkDto, MfkService } from './mfk.service';
 
 @Component({
@@ -42,10 +42,11 @@ export class FavoriteMfkInput {
 
   onMfkSelected(mfk: Mfk) {
     this.alias = '';
-    this.mfkChanged(mfk);
-  }
-  mfkChanged(mfk: Mfk) {
     this.mfk = mfk;
+    this.showAdd = false;
+    this.errorMessages = [];
+  }
+  updateFavoriteState() {
     this.errorMessages = [];
     const a = this.favoriteMfks.find((x) => areEqual(x.mfk, this.mfk));
     this.showAdd = !a && validateStructure(this.mfk).length === 0;
@@ -99,7 +100,6 @@ export class FavoriteMfkInput {
         .subscribe({
           next: (dto) => {
             this.favoriteMfks = [...this.favoriteMfks, dto];
-            this.mfkChanged(dto.mfk);
             alert(`New Favorite MFK added.`);
             this.mfkAdded.emit(this.mfk);
             this.modalRef?.close();

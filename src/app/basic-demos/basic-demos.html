@@ -44,3 +44,45 @@
 </section>
 
 <hr class="my-5" />
+
+<section id="parent-form-demo">
+  <p class="h2">MFK input inside a form</p>
+  <form id="parent-form" #parentForm="ngForm">
+    <div>
+      <label for="reference" class="fw-medium">Reference</label>
+      <input
+        id="reference"
+        name="reference"
+        class="form-control mb-1"
+        style="max-width: 200px"
+        ngModel
+        required
+      />
+    </div>
+    <uiowa-mfk-input [(mfk)]="mfk7" />
+    <div>
+      Angular form value:
+      <pre id="parent-form-values">{{ parentForm.value | json }}</pre>
+    </div>
+  </form>
+
+  <p class="h3">Reactive form</p>
+  <form id="reactive-parent-form" [formGroup]="reactiveParentForm">
+    <div>
+      <label for="reactive-reference" class="fw-medium">Reference</label>
+      <input
+        id="reactive-reference"
+        name="reference"
+        formControlName="reference"
+        class="form-control mb-1"
+        style="max-width: 200px"
+        required
+      />
+    </div>
+    <uiowa-mfk-input [(mfk)]="mfk8" />
+    <div>
+      Angular form value:
+      <pre id="reactive-parent-form-values">{{ reactiveParentForm.value | json }}</pre>
+    </div>
+  </form>
+</section>

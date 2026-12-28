@@ -1,5 +1,6 @@
+import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   emptyMfk,
   Mfk,
@@ -13,7 +14,15 @@ import {
 } from '../../../projects/uiowa/uiowa-mfk/src/public-api';
 
 @Component({
-  imports: [MfkInput, MfkString, MfkStringPipe, WhoKeyStringPipe, FormsModule],
+  imports: [
+    MfkInput,
+    MfkString,
+    MfkStringPipe,
+    WhoKeyStringPipe,
+    FormsModule,
+    ReactiveFormsModule,
+    JsonPipe,
+  ],
   selector: 'app-basic-demos',
   templateUrl: './basic-demos.html',
   styleUrl: './basic-demos.css',
@@ -28,6 +37,9 @@ export class BasicDemos {
   options4 = [new MfkFieldOption(MfkFieldName.IACT, '', false, '^6[0-9]{0,3}$')];
   mfk5 = toMfk('2604350644010000000000602652020100000000');
   mfk6 = toMfk('5104350644010000000000602652020100000000');
+  mfk7: Mfk = emptyMfk();
+  mfk8: Mfk = emptyMfk();
+  reactiveParentForm = new FormGroup({ reference: new FormControl('') });
   outputCount = 0;
 
   log(mfk: Mfk) {

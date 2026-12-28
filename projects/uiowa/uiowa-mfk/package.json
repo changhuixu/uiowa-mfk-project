@@ -1,6 +1,6 @@
 {
   "name": "@uiowa/uiowa-mfk",
-  "version": "22.0.1",
+  "version": "22.0.2",
   "exports": {
     ".": "./src/public-api.ts"
   },
