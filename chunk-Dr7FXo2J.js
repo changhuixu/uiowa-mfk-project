@@ -1,0 +1,1 @@
+import{at as dc}from"./main-AZNKM76P.js";var p=class n{transform(r,...t){return r?r.fund+`-`+r.org+`-`+r.dept+`-`+r.subdept+`-`+r.grantpgm+`-`+r.fn:``}static ɵfac=function(t){return new(t||n)};static ɵpipe=dc({name:`whoKeyString`,type:n,pure:!0})};export{p as t};
